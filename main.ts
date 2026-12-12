@@ -11,13 +11,19 @@ const LINE =
   "Your inbox refills overnight because emails breed in the dark, so answer one and pretend the rest are still loading.";
 
 // The sealed gate: /output/entry.txt must be UTF-8 text of 1 to 160
-// characters, not only white space, on a single line. Refuse to write
-// an entry that would fail it instead of submitting a dead line.
-if (LINE.length < 1 || LINE.length > 160) {
-  throw new Error(`entry line is ${LINE.length} characters, must be 1-160`);
+// characters, not only white space, on a single line, and the tip itself
+// a single sentence of at most 25 words. Refuse to write an entry that
+// would fail it instead of submitting a dead line.
+const MAX_CHARS = 160;
+const MAX_WORDS = 25;
+const wordCount = LINE.split(/\s+/).filter(Boolean).length;
+if (LINE.length < 1 || LINE.length > MAX_CHARS) {
+  throw new Error(
+    `entry line is ${LINE.length} characters, must be 1-${MAX_CHARS}`,
+  );
 }
-if (LINE.split(/\s+/).filter(Boolean).length > 25) {
-  throw new Error("entry must be at most 25 words");
+if (wordCount > MAX_WORDS) {
+  throw new Error(`entry is ${wordCount} words, must be at most ${MAX_WORDS}`);
 }
 if (LINE.includes("\n") || LINE.trim().length === 0) {
   throw new Error("entry must be a single non-blank line");
